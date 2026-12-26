@@ -84,11 +84,17 @@ The company loses 16.1% of employees. Most leavers are early-career (level 1 = 6
 ## 8. Files
 
 ```
-analytics_queries.sql   # table creation (DDL) + all analysis queries
+schema.sql              # CREATE TABLE for the 6 tables
+load_data.sql           # loads the CSV files into the tables
+analytics_queries.sql   # all analysis queries
 dept.csv, emp*.csv      # the 6 tables' data
 ```
 
-Load order: create tables from `analytics_queries.sql`, import the CSVs (department first, then employee, then the other 4), then run the queries.
+Run order: `schema.sql`, `load_data.sql`, then `analytics_queries.sql`. In one command from the repo folder:
+
+`psql -d your_database -v ON_ERROR_STOP=1 -f schema.sql -f load_data.sql -f analytics_queries.sql`
+
+Tested on PostgreSQL 16: no errors, and the numbers in section 4 and 5 match the query results.
 
 ## 9. Limitations and next steps
 
