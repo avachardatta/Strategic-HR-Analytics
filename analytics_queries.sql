@@ -1,108 +1,4 @@
-CREATE TABLE department (
-    dept_id SERIAL PRIMARY KEY,
-    department_name VARCHAR(100) NOT NULL UNIQUE
-);
-
-CREATE TABLE employee (
-    employee_id INT PRIMARY KEY,
-    dept_id INT NOT NULL,
-    age INT NOT NULL,
-    gender VARCHAR(20) NOT NULL,
-    marital_status VARCHAR(30),
-    education INT,
-    education_field VARCHAR(100),
-    business_travel VARCHAR(50),
-    distance_from_home INT,
-    job_role VARCHAR(100),
-    job_level INT,
-    overtime VARCHAR(5),
-    CONSTRAINT fk_department
-        FOREIGN KEY (dept_id)
-        REFERENCES department(dept_id)
-);
-
-
-
-CREATE TABLE employee_compensation (
-    employee_id INT PRIMARY KEY,
-
-    daily_rate DECIMAL(10,2),
-    hourly_rate DECIMAL(10,2),
-    monthly_rate DECIMAL(10,2),
-    monthly_income DECIMAL(10,2),
-
-    percent_salary_hike DECIMAL(5,2),
-    stock_option_level INT,
-
-    CONSTRAINT fk_employee_compensation
-        FOREIGN KEY (employee_id)
-        REFERENCES employee(employee_id)
-);
-
-
-CREATE TABLE employee_performance (
-
-    employee_id INT PRIMARY KEY,
-
-    environment_satisfaction INT,
-    job_involvement INT,
-    job_satisfaction INT,
-    relationship_satisfaction INT,
-
-    performance_rating INT,
-
-    work_life_balance INT,
-    training_times_last_year INT,
-
-    CONSTRAINT fk_employee_performance
-        FOREIGN KEY (employee_id)
-        REFERENCES employee(employee_id)
-);
-
-
-CREATE TABLE employee_experience (
-
-    employee_id INT PRIMARY KEY,
-
-    num_companies_worked INT,
-    total_working_years INT,
-
-    years_at_company INT,
-    years_in_current_role INT,
-    years_since_last_promotion INT,
-    years_with_curr_manager INT,
-
-    CONSTRAINT fk_employee_experience
-        FOREIGN KEY (employee_id)
-        REFERENCES employee(employee_id)
-);
-
-
-CREATE TABLE employee_attrition (
-
-    employee_id INT PRIMARY KEY,
-
-    attrition VARCHAR(10),
-
-    CONSTRAINT fk_employee_attrition
-        FOREIGN KEY (employee_id)
-        REFERENCES employee(employee_id)
-);
-
-
-select * from department
-
-select * from employee
-
-select * from employee_attrition
-
-select * from employee_experience
-
-select * from employee_performance
-
-select * from employee_compensation
-
-
+-- HR attrition analysis. Run schema.sql and load_data.sql first.
 
 -- Question 1:
 -- What is the overall employee attrition rate
@@ -145,7 +41,6 @@ GROUP BY d.department_name
 ORDER BY attrition_rate DESC;		
 
 
-
 -- Question 3: Which Job Roles have the highest attrition rate?
 
 SELECT
@@ -162,7 +57,6 @@ JOIN employee_attrition ea
 	ON e.employee_id = ea.employee_id
 GROUP BY e.job_role
 ORDER BY attrition_rate DESC;		
-
 
 
 -- Question 4	
@@ -196,8 +90,6 @@ JOIN employee_attrition ea
 	ON e.employee_id = ea.employee_id
 GROUP BY 1
 ORDER BY attrition_rate DESC;		
-
-
 
 
 -- Question 5
@@ -238,10 +130,6 @@ GROUP BY 1
 ORDER BY burnout_rate DESC;
 
 
-
-
-
-
 -- Module 2: The Overtime & Burnout Red Flag
 -- Which high-performing employees are at risk of burnout?"
 
@@ -252,18 +140,6 @@ ORDER BY burnout_rate DESC;
 -- PerformanceRating = 4
 -- OverTime = 'Yes'
 -- WorkLifeBalance <= 2
-
-
-
-
-
-
-SELECT * FROM employee
-
-select * from employee_performance
-
-select * from department
-
 
 
 SELECT
@@ -281,9 +157,7 @@ JOIN department d
 WHERE
 	ea.performance_rating = 4
 	AND e.overtime = 'Yes'
-	AND ea.work_life_balance <= 2
-
-
+	AND ea.work_life_balance <= 2;
 
 
 -- "Which departments have the highest number of high-performing employees at burnout risk?"
@@ -313,10 +187,6 @@ GROUP BY 1;
 
 -- "Does overtime improve employee performance, or are employees simply working longer hours?"
 
-SELECT * FROM employee
-
-select * from employee_performance
-
 
 SELECT
 	e.overtime,
@@ -333,12 +203,8 @@ ORDER BY
 	ea.performance_rating DESC;
 
 
-
 -- "Does overtime negatively impact employees' work-life balance?"
 
-SELECT * FROM employee
-
-select * from employee_performance
 
 SELECT
 	e.overtime,
@@ -355,23 +221,9 @@ ORDER BY
 	ea.work_life_balance ASC ;
 
 
-
--- ⏳ Module 3: The Financial & Promotion Gap Analysis (Next)
+-- Module 3: The Financial & Promotion Gap Analysis
 
 -- Question 9: Who are the high-performing employees that may be underpaid?
-
-
-select * from department
-
-select * from employee
-
-select * from employee_attrition
-
-select * from employee_experience
-
-select * from employee_performance
-
-select * from employee_compensation
 
 
 SELECT
@@ -389,7 +241,7 @@ JOIN employee_compensation ec
 	ON e.employee_id = ec.employee_id
 WHERE
 	ep.performance_rating = 4
-	AND ec.monthly_income < (SELECT AVG(monthly_income) FROM employee_compensation)
+	AND ec.monthly_income < (SELECT AVG(monthly_income) FROM employee_compensation);
 	
 
 
@@ -419,20 +271,3 @@ WHERE
 	ep.performance_rating = 4
 	AND ec.years_in_current_role >= 3
 	AND ec.years_since_last_promotion >=3;
-
-
-
-
-
-
-
-select * from department
-
-select * from employee
-
-select * from employee_experience
-
-select * from employee_performance
-
-
-
